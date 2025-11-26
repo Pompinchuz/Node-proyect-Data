@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Microservicios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: #f7fafc;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #e2e8f0;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 25px;
+            border-radius: 12px;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .loader {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .service-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-healthy {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-unhealthy {
+            background: #fed7d7;
+            color: #c53030;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌐 Dashboard de Microservicios</h1>
+            <p class="subtitle">Sistema distribuido con API Gateway</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button class="tab" onclick="showTab('users')">👥 Usuarios</button>
+            <button class="tab" onclick="showTab('products')">📦 Productos</button>
+            <button class="tab" onclick="showTab('orders')">🛒 Órdenes</button>
+            <button class="tab" onclick="showTab('health')">🏥 Health Check</button>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="content active">
+            <h2>📊 Resumen General</h2>
+            <div id="dashboardContent"></div>
+        </div>
+
+        <!-- Users -->
+        <div id="users" class="content">
+            <h2>👥 Gestión de Usuarios</h2>
+            <div id="usersContent"></div>
+        </div>
+
+        <!-- Products -->
+        <div id="products" class="content">
+            <h2>📦 Gestión de Productos</h2>
+            <div id="productsContent"></div>
+        </div>
+
+        <!-- Orders -->
+        <div id="orders" class="content">
+            <h2>🛒 Gestión de Órdenes</h2>
+            <div id="ordersContent"></div>
+        </div>
+
+        <!-- Health Check -->
+        <div id="health" class="content">
+            <h2>🏥 Estado de los Servicios</h2>
+            <div id="healthContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const GATEWAY_URL = 'http://localhost:4000/api';
+
+        // Cambiar pestañas
+        function showTab(tabName) {
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Cargar datos según la pestaña
+            switch(tabName) {
+                case 'dashboard': loadDashboard(); break;
+                case 'users': loadUsers(); break;
+                case 'products': loadProducts(); break;
+                case 'orders': loadOrders(); break;
+                case 'health': loadHealth(); break;
+            }
+        }
+
+        // Loader
+        function showLoader(containerId) {
+            document.getElementById(containerId).innerHTML = `
+                <div class="loader">
+                    <div class="spinner"></div>
+                    <p>Cargando datos...</p>
+                </div>
+            `;
+        }
+
+        // Error
+        function showError(containerId, message) {
+            document.getElementById(containerId).innerHTML = `
+                <div class="error">❌ ${message}</div>
+            `;
+        }
+
+        // Dashboard
+        async function loadDashboard() {
+            showLoader('dashboardContent');
+            try {
+                const response = await fetch(`${GATEWAY_URL}/dashboard`);
+                const result = await response.json();
+                
+                if (!result.success) throw new Error('Error al cargar dashboard');
+
+                const { users, products, orders } = result.data;
+
+                document.getElementById('dashboardContent').innerHTML = `
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-value">${users.total}</div>
+                            <div class="stat-label">Total Usuarios</div>
+                            <div style="margin-top: 10px; font-size: 0.9em;">
+                                Admins: ${users.admins} | Users: ${users.regularUsers}
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">📦</div>
+                            <div class="stat-value">${products.totalProducts}</div>
+                            <div class="stat-label">Total Productos</div>
+                            <div style="margin-top: 10px; font-size: 0.9em;">
+                                Valor: $${products.totalValue}
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">🛒</div>
+                            <div class="stat-value">${orders.totalOrders}</div>
+                            <div class="stat-label">Total Órdenes</div>
+                            <div style="margin-top: 10px; font-size: 0.9em;">
+                                Revenue: $${orders.totalRevenue}
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-value">${orders.ordersByStatus?.pending || 0}</div>
+                            <div class="stat-label">Órdenes Pendientes</div>
+                            <div style="margin-top: 10px; font-size: 0.9em;">
+                                Completadas: ${orders.ordersByStatus?.completed || 0}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                showError('dashboardContent', 'No se pudo conectar con el servidor. Asegúrate de que el Gateway esté corriendo en http://localhost:4000');
+            }
+        }
+
+        // Users
+        async function loadUsers() {
+            showLoader('usersContent');
+            try {
+                const response = await fetch(`${GATEWAY_URL}/users`);
+                const result = await response.json();
+                
+                if (!result.success) throw new Error('Error al cargar usuarios');
+
+                const users = result.data;
+
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                users.forEach(user => {
+                    html += `
+                        <tr>
+                            <td><strong>#${user.id}</strong></td>
+                            <td>${user.name}</td>
+                            <td>${user.email}</td>
+                            <td>${user.role}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `</tbody></table>`;
+                document.getElementById('usersContent').innerHTML = html;
+            } catch (error) {
+                showError('usersContent', error.message);
+            }
+        }
+
+        // Products
+        async function loadProducts() {
+            showLoader('productsContent');
+            try {
+                const response = await fetch(`${GATEWAY_URL}/products`);
+                const result = await response.json();
+                
+                if (!result.success) throw new Error('Error al cargar productos');
+
+                const products = result.data;
+
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Categoría</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                products.forEach(product => {
+                    html += `
+                        <tr>
+                            <td><strong>#${product.id}</strong></td>
+                            <td>${product.name}</td>
+                            <td>$${product.price}</td>
+                            <td>${product.stock}</td>
+                            <td>${product.category}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `</tbody></table>`;
+                document.getElementById('productsContent').innerHTML = html;
+            } catch (error) {
+                showError('productsContent', error.message);
+            }
+        }
+
+        // Orders
+        async function loadOrders() {
+            showLoader('ordersContent');
+            try {
+                const response = await fetch(`${GATEWAY_URL}/orders`);
+                const result = await response.json();
+                
+                if (!result.success) throw new Error('Error al cargar órdenes');
+
+                const orders = result.data;
+
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Usuario ID</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                orders.forEach(order => {
+                    html += `
+                        <tr>
+                            <td><strong>#${order.id}</strong></td>
+                            <td>User #${order.userId}</td>
+                            <td>$${order.total}</td>
+                            <td><span class="service-status status-healthy">${order.status}</span></td>
+                            <td>${new Date(order.createdAt).toLocaleDateString()}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `</tbody></table>`;
+                document.getElementById('ordersContent').innerHTML = html;
+            } catch (error) {
+                showError('ordersContent', error.message);
+            }
+        }
+
+        // Health Check
+        async function loadHealth() {
+            showLoader('healthContent');
+            try {
+                const response = await fetch(`${GATEWAY_URL}/health`);
+                const result = await response.json();
+
+                const services = result.services;
+
+                let html = `
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">🚪</div>
+                            <div class="stat-value">Gateway</div>
+                            <div class="stat-label">Puerto ${services.gateway.port}</div>
+                            <div style="margin-top: 10px;">
+                                <span class="service-status status-healthy">✅ Healthy</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-value">Users Service</div>
+                            <div class="stat-label">Puerto ${services.users.port || '3001'}</div>
+                            <div style="margin-top: 10px;">
+                                <span class="service-status ${services.users.status === 'healthy' ? 'status-healthy' : 'status-unhealthy'}">
+                                    ${services.users.status === 'healthy' ? '✅' : '❌'} ${services.users.status}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">📦</div>
+                            <div class="stat-value">Products Service</div>
+                            <div class="stat-label">Puerto ${services.products.port || '3002'}</div>
+                            <div style="margin-top: 10px;">
+                                <span class="service-status ${services.products.status === 'healthy' ? 'status-healthy' : 'status-unhealthy'}">
+                                    ${services.products.status === 'healthy' ? '✅' : '❌'} ${services.products.status}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">🛒</div>
+                            <div class="stat-value">Orders Service</div>
+                            <div class="stat-label">Puerto ${services.orders.port || '3003'}</div>
+                            <div style="margin-top: 10px;">
+                                <span class="service-status ${services.orders.status === 'healthy' ? 'status-healthy' : 'status-unhealthy'}">
+                                    ${services.orders.status === 'healthy' ? '✅' : '❌'} ${services.orders.status}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding: 20px; background: #f7fafc; border-radius: 8px;">
+                        <h3>Estado General: ${result.status === 'healthy' ? '✅ Todos los servicios funcionando' : '⚠️ Algunos servicios no responden'}</h3>
+                        <p style="margin-top: 10px; color: #718096;">Última verificación: ${new Date(result.timestamp).toLocaleString()}</p>
+                    </div>
+                `;
+
+                document.getElementById('healthContent').innerHTML = html;
+            } catch (error) {
+                showError('healthContent', error.message);
+            }
+        }
+
+        // Cargar dashboard al inicio
+        window.onload = () => {
+            loadDashboard();
+        };
+    </script>
+</body>
+</html>

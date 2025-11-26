@@ -1,0 +1,24 @@
+{
+  "name": "microservicios-proyecto",
+  "version": "1.0.0",
+  "description": "Sistema de microservicios con Node.js",
+  "main": "gateway.js",
+  "scripts": {
+    "start": "node gateway.js",
+    "start:users": "node server-users.js",
+    "start:products": "node server-products.js",
+    "start:orders": "node server-orders.js",
+    "start:gateway": "node gateway.js"
+  },
+  "keywords": [
+    "microservices",
+    "node",
+    "express"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  }
+}

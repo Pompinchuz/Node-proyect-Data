@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrador de Usuarios</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>👥 Administrador de Usuarios</h1>
+                <p>Gestiona usuarios de forma fácil y rápida</p>
+            </div>
+        </header>
+
+        <!-- Formulario -->
+        <section class="form-section">
+            <div class="form-container">
+                <h2 id="formTitle">➕ Agregar Nuevo Usuario</h2>
+                <form id="userForm">
+                    <input type="hidden" id="userId">
+                    
+                    <div class="form-group">
+                        <label for="userName">
+                            <span class="label-icon">👤</span>
+                            Nombre Completo
+                        </label>
+                        <input 
+                            type="text" 
+                            id="userName" 
+                            placeholder="Ej: Juan Pérez" 
+                            required
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="userEmail">
+                            <span class="label-icon">📧</span>
+                            Correo Electrónico
+                        </label>
+                        <input 
+                            type="email" 
+                            id="userEmail" 
+                            placeholder="Ej: juan@example.com" 
+                            required
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <span class="btn-icon">💾</span>
+                            Guardar Usuario
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="cancelBtn" style="display: none;">
+                            <span class="btn-icon">❌</span>
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Lista de Usuarios -->
+        <section class="users-section">
+            <div class="users-header">
+                <h2>📋 Lista de Usuarios</h2>
+                <div class="users-count">
+                    Total: <span id="usersCount">0</span>
+                </div>
+            </div>
+
+            <!-- Loader -->
+            <div id="loader" class="loader" style="display: none;">
+                <div class="spinner"></div>
+                <p>Cargando usuarios...</p>
+            </div>
+
+            <!-- Mensaje de error -->
+            <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+            <!-- Tabla de usuarios -->
+            <div class="table-container">
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- Los usuarios se cargarán aquí dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mensaje cuando no hay usuarios -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-icon">📭</div>
+                <h3>No hay usuarios registrados</h3>
+                <p>Agrega tu primer usuario usando el formulario de arriba</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Modal de Confirmación -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚠️ Confirmar Eliminación</h3>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas eliminar este usuario?</p>
+                <p class="modal-user-info" id="deleteUserInfo"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="confirmDelete">
+                    🗑️ Eliminar
+                </button>
+                <button class="btn btn-secondary" id="cancelDelete">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
